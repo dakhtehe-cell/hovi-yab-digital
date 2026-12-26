@@ -1,0 +1,352 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>کارآگاه هویت دیجیتال</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Tahoma,Arial,sans-serif;
+ background:linear-gradient(135deg,#d9f3ff,#f8e1ff,#fff0cf);
+ min-height:100vh;
+ color:#29345c;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:15px;
+}
+.container{
+ width:100%;
+ max-width:650px;
+ background:white;
+ border-radius:28px;
+ padding:25px 20px;
+ text-align:center;
+ box-shadow:0 10px 35px #66779930;
+ border:4px solid #fff;
+}
+h1{color:#7045bb;font-size:27px;line-height:1.8}
+h2{color:#5142a0}
+.subtitle{color:#68718b;line-height:2}
+.emoji{font-size:65px;margin:10px}
+input{
+ width:90%;padding:15px;border:2px solid #b9a2f5;
+ border-radius:15px;font-size:17px;text-align:center;
+ margin:15px 0;font-family:inherit;
+}
+button{
+ border:0;border-radius:14px;padding:13px 20px;
+ font-size:16px;font-family:inherit;font-weight:bold;
+ cursor:pointer;margin:6px;transition:.2s;
+}
+button:active{transform:scale(.96)}
+.start{background:#7552d5;color:white;width:85%;font-size:19px}
+.option{
+ display:block;width:100%;margin:12px 0;
+ background:#f0edff;color:#37365e;
+ border:2px solid #ded5ff;text-align:right;
+ padding:16px;line-height:1.8;
+}
+.option:hover{background:#e2d9ff}
+.option.selected{background:#d9f5e5;border:2px solid #36b879}
+.option.wrong{background:#ffe0e0;border:2px solid #e66b6b}
+.option:disabled{cursor:default;opacity:1}
+.question{
+ background:#f5f2ff;padding:20px;
+ border-radius:18px;margin:20px 0;
+ font-size:19px;line-height:2;font-weight:bold;
+}
+.top{
+ display:flex;justify-content:space-between;
+ flex-wrap:wrap;gap:8px;
+ font-weight:bold;color:#6544ad;
+}
+.progress{
+ height:12px;background:#eee;border-radius:20px;
+ overflow:hidden;margin:17px 0;
+}
+.bar{height:100%;background:linear-gradient(90deg,#9b65ec,#42c9b0);width:0;transition:.3s}
+.feedback{
+ padding:14px;border-radius:14px;margin:15px 0;
+ font-weight:bold;line-height:2;
+}
+.correct{background:#d9f8e5;color:#187a49}
+.incorrect{background:#ffe2e2;color:#b12f3b}
+.nav{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+.prev{background:#e8e8f2;color:#4a4b70}
+.next{background:#7450ce;color:white}
+.finish{background:#15a875;color:white}
+.hidden{display:none!important}
+.score{
+ font-size:38px;color:#16a875;font-weight:bold;margin:20px;
+}
+.footer{font-size:12px;color:#888;margin-top:25px}
+.confetti{
+ position:fixed;top:-20px;width:10px;height:15px;
+ z-index:9999;pointer-events:none;
+ animation:fall 2.5s linear forwards;
+}
+@keyframes fall{
+ to{transform:translateY(110vh) rotate(900deg);opacity:0}
+}
+.result-emoji{font-size:75px}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- صفحه خوش آمدگویی -->
+<section id="welcome">
+ <div class="emoji">🕵️‍♀️🔍</div>
+ <h1>کارآگاه هویت دیجیتال</h1>
+ <h2>آماده‌ای یک مأموریت مهم را شروع کنی؟</h2>
+ <p class="subtitle">
+ در این بازی باید رازهای دنیای مجازی را کشف کنی
+ و یاد بگیری چگونه در فضای آنلاین از خودت محافظت کنی.
+ </p>
+ <input id="studentName" type="text" maxlength="30"
+ placeholder="نام و نام خانوادگی خود را بنویس">
+ <br>
+ <button class="start" onclick="startGame()">🚀 شروع مأموریت</button>
+ <p class="footer">آموزگار: الهام داخته | پایه چهارم تا ششم</p>
+</section>
+
+<!-- صفحه سؤالات -->
+<section id="game" class="hidden">
+ <div class="top">
+  <span id="studentLabel"></span>
+  <span id="scoreLabel">⭐ امتیاز: ۰</span>
+ </div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <p id="number"></p>
+ <div class="question" id="question"></div>
+ <div id="options"></div>
+ <div id="feedback"></div>
+ <div class="nav">
+  <button class="prev" id="prev" onclick="previousQuestion()">⬅️ سؤال قبلی</button>
+  <button class="next" id="next" onclick="nextQuestion()">سؤال بعدی ➡️</button>
+ </div>
+ <p class="footer">با دقت فکر کن و بهترین پاسخ را انتخاب کن 🌟</p>
+</section>
+
+<!-- صفحه نتیجه -->
+<section id="result" class="hidden">
+ <div class="result-emoji">🏆🎉</div>
+ <h1>مأموریت به پایان رسید!</h1>
+ <h2 id="resultName"></h2>
+ <p class="subtitle">آفرین کارآگاه عزیز! نتیجه تلاش تو:</p>
+ <div class="score" id="finalScore"></div>
+ <h2 id="message"></h2>
+ <p id="detail" class="subtitle"></p>
+ <div style="font-size:45px">🎊🌈🎊</div>
+ <button class="start" onclick="restartGame()">🔄 بازی دوباره</button>
+ <p class="footer">آموزگار: الهام داخته</p>
+</section>
+
+</div>
+
+<script>
+const questions = [
+{
+ q:"۱. هویت واقعی در فضای مجازی به چه معناست؟",
+ a:["نام و مشخصات واقعی یک فرد","یک نام خیالی در بازی","یک تصویر کارتونی","یک رمز عبور"],
+ c:0,
+ e:"هویت واقعی شامل اطلاعاتی است که یک فرد را در دنیای واقعی معرفی می‌کند."
+},
+{
+ q:"۲. کدام مورد را نباید برای افراد ناشناس در اینترنت ارسال کنیم؟",
+ a:["نام یک بازی","رنگ مورد علاقه","آدرس خانه و شماره تلفن","نام یک کتاب"],
+ c:2,
+ e:"آدرس خانه و شماره تلفن اطلاعات شخصی هستند و نباید در اختیار افراد ناشناس قرار بگیرند."
+},
+{
+ q:"۳. فردی ناشناس در یک بازی آنلاین از تو می‌خواهد با او دوست شوی و اطلاعات شخصی‌ات را بدهی. چه کار می‌کنی؟",
+ a:["همه اطلاعاتم را می‌فرستم","به او اعتماد می‌کنم","اطلاعات نمی‌دهم و موضوع را به بزرگ‌تر مورد اعتمادم می‌گویم","آدرس خانه‌مان را می‌فرستم"],
+ c:2,
+ e:"در برابر درخواست افراد ناشناس باید احتیاط کنیم و از بزرگ‌تر مورد اعتمادمان کمک بگیریم."
+},
+{
+ q:"۴. چرا بعضی افراد در اینترنت از نام و تصویر غیرواقعی استفاده می‌کنند؟",
+ a:["برای پنهان کردن هویت واقعی خود","برای افزایش سرعت اینترنت","برای شارژ کردن گوشی","برای بهتر شدن بازی"],
+ c:0,
+ e:"گاهی افراد برای ناشناس ماندن از نام یا تصویر غیرواقعی استفاده می‌کنند. پس ظاهر پروفایل همیشه نشان‌دهنده هویت واقعی نیست."
+},
+{
+ q:"۵. اگر کسی در فضای مجازی ادعا کند هم‌سن توست، آیا باید حتماً به حرفش اعتماد کنی؟",
+ a:["بله، چون خودش گفته است","بله، چون عکس کودکی دارد","خیر، چون هویت افراد آنلاین همیشه قابل اطمینان نیست","بله، چون با من بازی می‌کند"],
+ c:2,
+ e:"هر کسی می‌تواند در فضای مجازی اطلاعات نادرست درباره خودش ارائه دهد؛ پس نباید فقط به گفته‌های او اعتماد کنیم."
+},
+{
+ q:"۶. اگر فردی در فضای مجازی با نام و عکس یکی از دوستانت به تو پیام بدهد و درخواست اطلاعات شخصی کند، چه کار می‌کنی؟",
+ a:["چون عکس دوستم را دارد، اعتماد می‌کنم","اطلاعاتم را برایش می‌فرستم","از راهی مطمئن هویتش را بررسی می‌کنم و با بزرگ‌تر مورد اعتمادم مشورت می‌کنم","پیامش را برای دوستان دیگرم می‌فرستم"],
+ c:2,
+ e:"ممکن است کسی از نام و تصویر دیگران سوءاستفاده کند. هویت دوستت را از راهی مطمئن بررسی کن."
+},
+{
+ q:"۷. اگر فرد ناشناسی در اینترنت از تو بخواهد عکست را برایش بفرستی، چه واکنشی درست است؟",
+ a:["فوراً عکس می‌فرستم","ابتدا از او عکس می‌خواهم","عکس نمی‌فرستم و با بزرگ‌تر مورد اعتمادم مشورت می‌کنم","عکس دوستانم را برایش می‌فرستم"],
+ c:2,
+ e:"عکس‌های شخصی را نباید برای افراد ناشناس ارسال کرد. در چنین شرایطی از بزرگ‌تر مورد اعتماد کمک بگیر."
+},
+{
+ q:"۸. بهترین راه برای اعتماد کردن به افراد در فضای مجازی چیست؟",
+ a:["اعتماد به هر کسی که مهربان صحبت می‌کند","اعتماد به کسانی که عکس زیبا دارند","اعتماد به هر کسی که درخواست دوستی می‌دهد","احتیاط، حفظ اطلاعات شخصی و مشورت با بزرگ‌تر مورد اعتماد"],
+ c:3,
+ e:"در فضای مجازی باید محتاط باشیم، اطلاعات شخصی خود را حفظ کنیم و در موقعیت‌های مشکوک از بزرگ‌ترها کمک بگیریم."
+}
+];
+
+let current=0;
+let answers=Array(questions.length).fill(null);
+let student="";
+
+function startGame(){
+ const name=document.getElementById("studentName").value.trim();
+ if(!name){
+  alert("لطفاً ابتدا نام خود را بنویس!");
+  return;
+ }
+ student=name;
+ document.getElementById("studentLabel").textContent="👤 "+student;
+ document.getElementById("welcome").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ renderQuestion();
+}
+
+function score(){
+ return answers.reduce((total,answer,i)=>
+ total+(answer===questions[i].c?1:0),0);
+}
+
+function persian(n){
+ return n.toString().replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+}
+
+function renderQuestion(){
+ const q=questions[current];
+ document.getElementById("number").textContent=
+ "سؤال "+persian(current+1)+" از "+persian(questions.length);
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("scoreLabel").textContent=
+ "⭐ امتیاز: "+persian(score());
+ document.getElementById("bar").style.width=
+ ((current+1)/questions.length*100)+"%";
+
+ const box=document.getElementById("options");
+ box.innerHTML="";
+ document.getElementById("feedback").innerHTML="";
+
+ q.a.forEach((option,i)=>{
+  const btn=document.createElement("button");
+  btn.className="option";
+  btn.textContent=String.fromCharCode(1575+i)+" ) "+option;
+  if(answers[current]!==null){
+   btn.disabled=true;
+   if(i===q.c) btn.classList.add("selected");
+   else if(i===answers[current]) btn.classList.add("wrong");
+  }
+  btn.onclick=()=>selectAnswer(i);
+  box.appendChild(btn);
+ });
+
+ if(answers[current]!==null) showFeedback();
+
+ document.getElementById("prev").disabled=current===0;
+ document.getElementById("prev").style.opacity=current===0?".4":"1";
+
+ const next=document.getElementById("next");
+ if(current===questions.length-1){
+  next.textContent="🏆 مشاهده نتیجه";
+  next.className="finish";
+ }else{
+  next.textContent="سؤال بعدی ➡️";
+  next.className="next";
+ }
+}
+
+function selectAnswer(i){
+ if(answers[current]!==null)return;
+ answers[current]=i;
+ renderQuestion();
+ confetti();
+}
+
+function showFeedback(){
+ const q=questions[current];
+ const right=answers[current]===q.c;
+ const box=document.getElementById("feedback");
+ box.className="feedback "+(right?"correct":"incorrect");
+ box.textContent=right?
+ "🎉 آفرین! پاسخ درست است. "+q.e:
+ "🌱 تلاش خوبی بود! پاسخ درست: "+q.a[q.c]+". "+q.e;
+}
+
+function previousQuestion(){
+ if(current>0){
+  current--;
+  renderQuestion();
+ }
+}
+
+function nextQuestion(){
+ if(answers[current]===null){
+  alert("ابتدا یکی از گزینه‌ها را انتخاب کن!");
+  return;
+ }
+ if(current<questions.length-1){
+  current++;
+  renderQuestion();
+ }else{
+  showResult();
+ }
+}
+
+function showResult(){
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+ const s=score();
+ document.getElementById("resultName").textContent=
+ "کارآگاه "+student+" عزیز";
+ document.getElementById("finalScore").textContent=
+ persian(s)+" از ۸";
+ document.getElementById("detail").textContent=
+ "تعداد پاسخ‌های درست: "+persian(s)+" | تعداد پاسخ‌های نادرست: "+persian(8-s);
+ let msg="";
+ if(s===8)msg="بی‌نظیر بودی! تو یک کارآگاه حرفه‌ای هستی! 🥇";
+ else if(s>=6)msg="آفرین! اطلاعات خوبی درباره امنیت آنلاین داری! 🌟";
+ else if(s>=4)msg="خوب بود! با کمی تمرین بهتر می‌شوی! 💪";
+ else msg="مهم این است که یاد گرفتی! دوباره تلاش کن! 🌱";
+ document.getElementById("message").textContent=msg;
+ for(let i=0;i<3;i++)setTimeout(confetti,i*350);
+}
+
+function restartGame(){
+ current=0;
+ answers=Array(questions.length).fill(null);
+ document.getElementById("result").classList.add("hidden");
+ document.getElementById("welcome").classList.remove("hidden");
+ document.getElementById("studentName").value="";
+}
+
+function confetti(){
+ const colors=["#ff4f81","#ffd447","#46c9a1","#8d65ed","#45a9ed","#ff914d"];
+ for(let i=0;i<65;i++){
+  const el=document.createElement("div");
+  el.className="confetti";
+  el.style.left=Math.random()*100+"vw";
+  el.style.background=colors[Math.floor(Math.random()*colors.length)];
+  el.style.animationDuration=(1.5+Math.random()*1.8)+"s";
+  el.style.animationDelay=Math.random()*.5+"s";
+  el.style.transform="rotate("+Math.random()*360+"deg)";
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),4000);
+ }
+}
+</script>
+</body>
+</html>
